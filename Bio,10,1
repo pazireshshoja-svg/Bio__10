@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون آنلاین زیست‌شناسی دهم - فصل اول (بخش اول)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #5a687c;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --border: #dbe3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Vazirmatn", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
+    .toolbar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .timer {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .timer.danger {
+      color: var(--bad);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    button.active-filter {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .q-num {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+    }
+    .flag-btn {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .flag-btn.flagged {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .q-text { font-weight: 600; margin-bottom: 8px; }
+    .img-note {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      color: #334155;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt input { accent-color: var(--primary); transform: scale(1.1); }
+    .opt.correct { background: #dcfce7; border-color: #22c55e; }
+    .opt.wrong { background: #fee2e2; border-color: #ef4444; }
+    .submit-box {
+      margin-top: 22px;
+      text-align: center;
+    }
+    .result-card {
+      display: none;
+      margin-top: 20px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.25rem; color: var(--primary-dark); }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    .topic-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>آزمون آنلاین زیست‌شناسی دهم - فصل اول (بخش اول)</h1>
+      <p>۱۵ سؤال چهارگزینه‌ای (سؤالات ۱ تا ۱۵) • زمان پیشنهادی: ۱۵ دقیقه • محاسبهٔ درصد منفی‌دار کنکوری</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="timer" id="timer">۱۵:۰۰</div>
+      <div class="btns">
+        <button id="toggleTimerBtn" type="button">شروع / توقف</button>
+        <button id="resetTimerBtn" type="button">ریست</button>
+        <button class="active-filter" data-filter="all" type="button">همه</button>
+        <button data-filter="unanswered" type="button">بی‌پاسخ</button>
+        <button data-filter="flagged" type="button">نشان‌شده</button>
+        <button data-filter="wrong" type="button">غلط</button>
+      </div>
+    </div>
+
+    <form id="quizForm"></form>
+
+    <div class="submit-box">
+      <button class="primary" id="submitBtn" type="button" style="padding: 12px 26px; font-size: 1rem;">
+        ثبت نهایی و دریافت کارنامه
+      </button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <h2 style="margin-top: 0;">کارنامهٔ تحلیلی آزمون (بخش اول)</h2>
+      <div class="stats" id="statsGrid"></div>
+      <div id="topicBreakdown"></div>
+      <label for="reportBox" style="display:block; margin-top:14px; font-weight:700;">گزارش آماده برای ارسال به مشاور:</label>
+      <textarea id="reportBox" readonly></textarea>
+      <div class="btns" style="margin-top: 10px;">
+        <button class="primary" id="copyReportBtn" type="button">کپی گزارش</button>
+        <button id="clearAnswersBtn" type="button">پاک کردن پاسخ‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { id: 1, topic: "دنیای زنده و مهاجرت", q: "با توجه به اطلاعات کتاب درسی در ارتباط با جانورانی که یکی از شگفت‌انگیزترین مهاجرت‌ها را به نمایش می‌گذارند، کدام مورد درست است؟", opts: ["فقط یاخته‌های عصبی جانور در پرواز به سمت مقصد مهاجرت نقش دارند.", "یاخته‌های عصبی جانور فقط در تشخیص مسیر صحیح مهاجرت نقش دارند.", "هر بار مهاجرت فقط با یک‌بار پیمودن فاصله مکزیک تا کانادا به پایان می‌رسد.", "فقط ضمن رعایت اخلاق زیستی زیست‌شناسان توانستند معمای نحوه مسیریابی جانور را حل کنند."], ans: 4 },
+      { id: 2, topic: "ویژگی‌های حیات", q: "در ارتباط با جانداران و دنیای زنده کدام مورد زیر درست است؟", opts: ["جانداران پریاخته‌ای برخلاف تک‌یاخته‌ای‌ها می‌توانند به محرک‌های بیرونی پاسخ مناسب بدهند.", "وجود چهارمین ویژگی جانداران برای حفظ هر یک از ویژگی‌های دیگر جاندار ضروری است.", "افزایش ابعاد یاخته همانند تغییر در تعداد یاخته‌ها همواره منجر به رشد می‌شود.", "هر جاندار زنده قطعاً می‌تواند وضع درونی خود را در یک نقطه ثابت حفظ کند."], ans: 2 },
+      { id: 3, topic: "زیست‌شناسی نوین", q: "در خصوص روش پزشکی شخصی کدام مورد نادرست است؟", opts: ["هم در تشخیص و هم در درمان بیماری‌ها نقش دارد.", "ویژگی‌های زیست‌شناسی نوین در ایجاد آن نقش اساسی داشته‌اند.", "با کمک آن درمان دارویی یک نوع بیماری برای افراد مختلف متفاوت است.", "بررسی اطلاعات دنا برخلاف بررسی وضعیت فرد در طراحی روش درمانی مؤثر است."], ans: 4 },
+      { id: 4, topic: "مهندسی ژنتیک", q: "مطابق با اطلاعات کتاب درسی، گروهی از زیست‌شناسانی که در حوزه مهندسی ژنتیک فعالیت می‌کنند به‌طور هم‌زمان از عنکبوت و بز استفاده کردند. کدام مورد درباره پژوهش‌های این زیست‌شناسان و نتایج آن درست است؟", opts: ["پروتئین ساخته شده در عنکبوت از شیر بز هم استخراج شد.", "نوعی پروتئین ارزشمند در طبیعت از عنکبوت به بز منتقل شد.", "از فنون آزمایشگاهی برای تغییر در محتوای دنای عنکبوت استفاده شد.", "از روش‌هایی استفاده شد که فقط به تازگی زیست‌شناسان آن‌ها را پیدا کرده‌اند."], ans: 1 },
+      { id: 5, topic: "سازمان‌یابی حیات", q: "کدام مورد برای تکمیل عبارت زیر مناسب است؟ «به‌طور معمول در نخستین سطحی از سطوح سازمان‌یابی حیات که در آن همانند سطح قبلی …… وجود دارد؛ اما تعداد آن افزایش یافته است، …… برای اولین بار دیده می‌شود.»", opts: ["گونه زیستی - تفاوت‌های فردی", "زیست‌بوم - انواع اقلیم متفاوت با یکدیگر", "اجتماع زیستی - تعامل عوامل زنده و غیرزنده", "فرد - تعامل بین جمعیت‌های زیستی گوناگون"], ans: 2 },
+      { id: 6, topic: "فناوری‌های نوین", q: "کدام مورد یا موارد زیر جزء مصادیق فناوری‌های نوین زیست‌شناسی است؟ (الف: تولید عوامل بیماری‌زای مقاوم به داروهای رایج موجود، ب: کاهش اندازه و قیمت سخت‌افزارهای ذخیره کننده اطلاعات، ج: بررسی ژن‌های مختلف جانداران با استفاده از فنون و مفاهیم مهندسی، د: استفاده از روش‌ها و فنون آزمایشگاهی به منظور تغییر در محتوای دنای جانداران)", opts: ["«الف»، «ب»، «ج» و «د»", "«الف»، «ب» و «ج»", "«ج» و «د»", "«ب» و «د»"], ans: 4 },
+      { id: 7, topic: "پرسش‌های زیست‌شناسی", q: "زیست‌شناسان تلاش می‌کنند پاسخ پرسش‌های متفاوتی را پیدا کنند. با فرض اینکه آن‌ها در یافتن پاسخ همه پرسش‌های مطرح شده در فصل اول کتاب درسی دهم موفق شده باشند، کدام عبارت زیر درباره زیست‌شناسان نادرست است؟", opts: ["علاوه بر پیدا کردن روش‌های پیشگیری از بیماری‌های ارثی قادر به درمان آن‌ها هستند.", "از سوخت‌های زیستی مانند الکل می‌توانند به عنوان جانشینی برای مواد نفتی استفاده کنند.", "علاوه بر شناسایی یاخته‌های سرطانی در مراحل اولیه سرطانی شدن می‌توانند آن‌ها را نابود کنند.", "در راستای حل مسائل و مشکلات زندگی انسان به این نتیجه رسیدند که نیازی به حفظ جانوران وحشی نیست."], ans: 4 },
+      { id: 8, topic: "دنیای زنده و مهاجرت", q: "چند ویژگی در مورد پروانه مونارک درست است؟ (الف: انجام مهاجرت به همراه جاندارانی از گونه خود، ب: طی مسیر به سمت مقصد فقط در ساعاتی از روز، ج: تشخیص جهت مقصد به وسیله یاخته‌های عصبی، د: حرکت به کمک ساختارهایی نارنجی و مشکی رنگ)", opts: ["۱", "۲", "۳", "۴"], ans: 4 },
+      { id: 9, topic: "تأمین غذا و گیاهان", q: "کدام مورد زیر در ارتباط با «گیاهان» نادرست است؟", opts: ["غذای انسان به‌طور مستقیم یا غیرمستقیم از گیاهان به دست می‌آید.", "شناخت بیشتر گیاهان به تولید غذاهایی با مواد مغذی بیشتر کمک می‌کند.", "تنها راه افزایش کمیت و کیفیت غذای انسان شناخت روابط گیاهان و محیط زیست است.", "شناخت تعامل‌های زیان‌مند گیاهان در یک بوم‌سازگان به افزایش خدمات بوم‌سازگان کمک می‌کند."], ans: 3 },
+      { id: 10, topic: "ویژگی‌های حیات", q: "به‌طور معمول و در خصوص ویژگی‌هایی که به جای تعریف حیات آن‌ها را بررسی می‌کنیم، کدام مورد زیر نادرست است؟", opts: ["فقط بعضی از انواع جانداران می‌توانند وضع محیط اطراف یاخته‌های خود را در محدوده ثابتی نگه دارند.", "ممکن است تعدادی از افراد یک جمعیت یکی از این ویژگی‌ها را در طول حیات خود بروز ندهند.", "همه جانداران برای پاسخ به محرک‌های محیطی از یاخته‌های عصبی خود استفاده می‌کنند.", "تعداد سطوح سازمان‌یابی حیات در گونه‌های مختلف یک اجتماع زیستی متفاوت است."], ans: 3 },
+      { id: 11, topic: "سازمان‌یابی حیات", q: "در رابطه با سطوح سازمان‌یابی حیات جانوران کدام مورد نادرست است؟", opts: ["تعداد مولکول‌های زیستی در سطح دوم بیشتر از سطح اول می‌باشد.", "تعداد گونه‌های جانوری در سطح پنجم کمتر از سطح ششم می‌باشد.", "تعداد اندام‌های قرار گرفته در سطح پنجم بیشتر از سطح چهارم می‌باشد.", "تعداد افراد زنده حاضر در سطح هفتم و هشتم با یکدیگر مشابه می‌باشد."], ans: 2 },
+      { id: 12, topic: "انرژی و سوخت‌ها", q: "چند مورد برای تکمیل عبارت زیر مناسب است؟ «افراد نوعی جمعیت زیستی که فقط در گذشته‌های بسیار دور زندگی می‌کرده‌اند و …» (الف: دانه‌های روغنی تولید می‌کردند / ب: همه هفت ویژگی حیات را داشتند / ج: قادر به تعامل با قارچ‌ها و باکتری‌ها بودند / د: ساکن بوم‌سازگان جنگلی بودند)", opts: ["۱", "۲", "۳", "۴"], ans: 3 },
+      { id: 13, topic: "زیست‌شناسی نوین", q: "مطابق با مطالب کتاب درسی، دستاوردها و تحولات بیست ساله اخیر در یکی از ویژگی‌های زیست‌شناسی نوین تأثیر بسیاری در پیشرفت این علم داشته است. کدام مورد فقط در خصوص این ویژگی زیست‌شناسی نوین صادق است؟", opts: ["استفاده از فنون و مفاهیم مهندسی", "نقش مؤثر ارتباط بین اجزا در تشکیل جاندار", "جلوگیری از سوء استفاده از علم زیست‌شناسی", "تغییر دادن جانداران و ایجاد صفات جدید در آن‌ها"], ans: 4 },
+      { id: 14, topic: "بوم‌سازگان و خدمات آن", img: "q14.jpg", note: "یادداشت تصویری پاسخنامه: شکل مربوط به «دریاچه ارومیه» (نوعی بوم‌سازگان) است.", q: "مطابق شکل زیر که نشان‌دهنده یکی از سطوح سازمان‌یابی حیات در کشور ایران می‌باشد، کدام عبارت درست است؟", opts: ["پس از پایدار شدن فقط در صورت عدم تغییر شرایط اقلیمی کیفیت زندگی انسان ارتقا می‌یابد.", "از نظر اقلیم و پراکندگی جانداران با بوم‌سازگان‌های زیست‌بومی که در آن حضور دارد متفاوت است.", "بر اساس میزان تولیدکنندگانی که در آن می‌باشند منابع و سودهایی را در اختیار انسان قرار می‌دهد.", "در آن همانند یک سطح قبل از خود تأثیرات عوامل زنده و غیرزنده محیط بر یکدیگر دیده می‌شود."], ans: 3 },
+      { id: 15, topic: "ویژگی‌های حیات", q: "در خصوص همه جانوران کدام موارد زیر درست است؟ (الف: فقط پس از تشکیل پنجمین سطح از سطوح سازمان‌یابی آن‌ها رشد و نمو شروع شده است، ب: برای رشد و نمو همواره به نخستین سطح سازمان‌یابی حیات خود وابسته‌اند، ج: در آخرین سطح از سطوح سازمان‌یابی حیات در کنار هم قرار می‌گیرند، د: در فرایند تولید مثل موجوداتی کاملاً شبیه به خود را به وجود می‌آورند)", opts: ["«الف» و «ب»", "«ب» و «ج»", "«الف»، «ب» و «ج»", "«الف»، «ج» و «د»"], ans: 2 }
+    ];
+
+    const state = {
+      answers: {},
+      flagged: {},
+      filter: "all",
+      submitted: false,
+      secondsLeft: 15 * 60,
+      running: true
+    };
+
+    const formEl = document.getElementById("quizForm");
+    const timerEl = document.getElementById("timer");
+    const resultCard = document.getElementById("resultCard");
+
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function renderQuestions() {
+      formEl.innerHTML = "";
+      QUESTIONS.forEach(item => {
+        const userAns = state.answers[item.id];
+        const isFlagged = !!state.flagged[item.id];
+        const isWrong = state.submitted && userAns && userAns !== item.ans;
+        const isUnanswered = !userAns;
+
+        if (state.filter === "unanswered" && !isUnanswered) return;
+        if (state.filter === "flagged" && !isFlagged) return;
+        if (state.filter === "wrong" && !isWrong) return;
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const top = document.createElement("div");
+        top.className = "q-top";
+        top.innerHTML = `<span class="q-num">سؤال ${toPersianDigits(item.id)} • ${item.topic}</span>`;
+
+        const flagBtn = document.createElement("button");
+        flagBtn.type = "button";
+        flagBtn.className = "flag-btn" + (isFlagged ? " flagged" : "");
+        flagBtn.textContent = isFlagged ? "نشان‌شده ★" : "نشان‌گذاری";
+        flagBtn.onclick = () => {
+          state.flagged[item.id] = !state.flagged[item.id];
+          renderQuestions();
+        };
+        top.appendChild(flagBtn);
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.textContent = item.q;
+
+        card.appendChild(top);
+        card.appendChild(qText);
+
+        if (item.img) {
+          const imgEl = document.createElement("img");
+          imgEl.src = item.img;
+          imgEl.alt = `تصویر سؤال ${item.id}`;
+          imgEl.loading = "lazy";
+          imgEl.style.cssText =
+            "max-width:100%;max-height:320px;object-fit:contain;border-radius:12px;border:1px solid var(--border);margin:8px 0 10px;display:block;background:#fff;";
+          imgEl.onerror = () => {
+            imgEl.style.display = "none";
+          };
+          card.appendChild(imgEl);
+        }
+
+        if (item.note) {
+          const note = document.createElement("div");
+          note.className = "img-note";
+          note.textContent = item.note;
+          card.appendChild(note);
+        }
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        item.opts.forEach((optText, idx) => {
+          const optNum = idx + 1;
+          const label = document.createElement("label");
+          label.className = "opt";
+          if (state.submitted) {
+            if (optNum === item.ans) label.classList.add("correct");
+            else if (userAns === optNum && optNum !== item.ans) label.classList.add("wrong");
+          }
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q_${item.id}`;
+          radio.checked = userAns === optNum;
+          radio.onchange = () => {
+            state.answers[item.id] = optNum;
+            if (state.submitted) evaluateQuiz(false);
+          };
+
+          const span = document.createElement("span");
+          span.textContent = `${toPersianDigits(optNum)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        card.appendChild(opts);
+        formEl.appendChild(card);
+      });
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      timerEl.textContent = `${toPersianDigits(String(m).padStart(2, "0"))}:${toPersianDigits(String(s).padStart(2, "0"))}`;
+      timerEl.classList.toggle("danger", state.secondsLeft <= 180);
+    }
+
+    setInterval(() => {
+      if (state.running && !state.submitted && state.secondsLeft > 0) {
+        state.secondsLeft -= 1;
+        updateTimerDisplay();
+        if (state.secondsLeft === 0) evaluateQuiz(true);
+      }
+    }, 1000);
+
+    document.getElementById("toggleTimerBtn").onclick = () => {
+      state.running = !state.running;
+    };
+    document.getElementById("resetTimerBtn").onclick = () => {
+      state.secondsLeft = 15 * 60;
+      state.running = true;
+      updateTimerDisplay();
+    };
+
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.onclick = () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active-filter"));
+        btn.classList.add("active-filter");
+        renderQuestions();
+      };
+    });
+
+    function evaluateQuiz(scrollToResult = true) {
+      state.submitted = true;
+      state.running = false;
+
+      let correct = 0, wrong = 0, blank = 0;
+      const topics = {};
+
+      QUESTIONS.forEach(item => {
+        if (!topics[item.topic]) topics[item.topic] = { total: 0, correct: 0 };
+        topics[item.topic].total += 1;
+
+        const ua = state.answers[item.id];
+        if (!ua) blank += 1;
+        else if (ua === item.ans) {
+          correct += 1;
+          topics[item.topic].correct += 1;
+        } else wrong += 1;
+      });
+
+      const netPercent = (((correct * 3) - wrong) / (QUESTIONS.length * 3)) * 100;
+      const roundedPercent = Math.max(-33.33, Number(netPercent.toFixed(1)));
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat"><strong>${toPersianDigits(correct)}</strong>درست</div>
+        <div class="stat"><strong>${toPersianDigits(wrong)}</strong>غلط</div>
+        <div class="stat"><strong>${toPersianDigits(blank)}</strong>نزده</div>
+        <div class="stat"><strong>${toPersianDigits(roundedPercent)}%</strong>درصد منفی‌دار</div>
+      `;
+
+      const topicHtml = Object.entries(topics).map(([name, val]) =>
+        `<div class="topic-row"><span>${name}</span><strong>${toPersianDigits(val.correct)} از ${toPersianDigits(val.total)}</strong></div>`
+      ).join("");
+      document.getElementById("topicBreakdown").innerHTML = `<h3 style="margin-bottom:6px;">تحلیل موضوعی</h3>${topicHtml}`;
+
+      const wrongIds = QUESTIONS.filter(q => state.answers[q.id] && state.answers[q.id] !== q.ans).map(q => q.id);
+      document.getElementById("reportBox").value =
+`گزارش آزمون آنلاین زیست‌شناسی دهم - فصل ۱ (بخش اول: سؤالات ۱ تا ۱۵)
+درست: ${correct} | غلط: ${wrong} | نزده: ${blank}
+درصد منفی‌دار: ${roundedPercent}%
+سؤالات غلط: ${wrongIds.length ? wrongIds.join(", ") : "ندارد"}`;
+
+      resultCard.style.display = "block";
+      renderQuestions();
+      if (scrollToResult) resultCard.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("submitBtn").onclick = () => evaluateQuiz(true);
+
+    document.getElementById("copyReportBtn").onclick = async () => {
+      const box = document.getElementById("reportBox");
+      box.select();
+      try { await navigator.clipboard.writeText(box.value); } catch (e) {}
+    };
+
+    document.getElementById("clearAnswersBtn").onclick = () => {
+      state.answers = {};
+      state.flagged = {};
+      state.submitted = false;
+      resultCard.style.display = "none";
+      renderQuestions();
+    };
+
+    updateTimerDisplay();
+    renderQuestions();
+  </script>
+</body>
+</html>
